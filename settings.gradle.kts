@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "EditMedia"
 include(":app")
- 
+include(":EditImage")

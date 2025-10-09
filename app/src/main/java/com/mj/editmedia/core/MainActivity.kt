@@ -1,4 +1,4 @@
-package com.mj.editmedia
+package com.mj.editmedia.core
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,7 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.mj.editmedia.ui.theme.EditMediaTheme
+import com.mj.editmedia.core.theme.EditMediaTheme
+import com.mj.editmedia.presentation.camera.CameraScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,10 +21,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             EditMediaTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    CameraScreen {
+
+                    }
                 }
             }
         }
