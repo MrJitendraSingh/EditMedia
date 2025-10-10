@@ -11,11 +11,17 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresPermission
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.video.MediaStoreOutputOptions
+import androidx.camera.video.Recorder
+import androidx.camera.video.Recording
+import androidx.camera.video.VideoCapture
+import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mj.editmedia.R
 import com.mj.editmedia.core.Const
@@ -297,6 +304,51 @@ fun CameraScreen(
 
 
 
+
+/**
+ * Starts a video recording and saves it in MediaStore.
+ */
+@RequiresPermission(Manifest.permission.RECORD_AUDIO)
+private fun startVideoRecording(
+    context: Context,
+    videoCapture: VideoCapture<Recorder>?,
+    executor: ExecutorService
+): Recording? {
+    val vc = videoCapture ?: return null
+
+    val name = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+        .format(System.currentTimeMillis())
+    val contentValues = ContentValues().apply {
+        put(MediaStore.Video.Media.DISPLAY_NAME, "VID_$name.mp4")
+        put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+        put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/CameraX-Compose")
+    }
+
+    val mediaStoreOutput = MediaStoreOutputOptions.Builder(
+        context.contentResolver,
+        MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+    ).setContentValues(contentValues).build()
+
+    val currentRecording = vc.output
+        .prepareRecording(context, mediaStoreOutput)
+        .withAudioEnabled()
+        .start(ContextCompat.getMainExecutor(context)) { event ->
+            when (event) {
+                is VideoRecordEvent.Start -> {
+                    Toast.makeText(context, "Recording started", Toast.LENGTH_SHORT).show()
+                }
+
+                is VideoRecordEvent.Finalize -> {
+                    if (!event.hasError()) {
+                        Toast.makeText(context, "Video saved!", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Log.e("CameraScreen", "Video capture failed: ${event.error}")
+                    }
+                }
+            }
+        }
+    return currentRecording
+}
 
 
 /**
